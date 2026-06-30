@@ -1,0 +1,26 @@
+# Configuracion base para los sensores conectados al ADS1115.
+ads1115:
+  # Direccion fija opcional. Si se deja null, se prueba la lista de addresses.
+  address: null
+  # Direcciones I2C comunes del ADS1115.
+  addresses:
+    - "0x48"
+    - "0x49"
+    - "0x4A"
+    - "0x4B"
+  gain: 1
+  sample_delay_sec: 0.01
+
+voltage:
+  channel: 0
+  scale_factor: 8.0
+  samples: 5
+
+current:
+  channel: 1
+  model: 30
+  vcc: 3.3
+  samples: 5
+  calibration_samples: 20
+  zero_offset: 2.0764
+  inverted: false

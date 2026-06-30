@@ -1,0 +1,26 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.env.example
+
+# Imágenes capturadas y temporales
+foto_funcionamientoImx708.jpg
+src/adam/tmp/
+foto.jpg
+.env
+.docker/*.tar
+
+#celery
+celerybeat-schedule.db
+
+# Runtime config
+src/adam/config/runtime.json.env.example
+.env
+*.env

@@ -1,0 +1,45 @@
+# Configuración por defecto para la cámara IMX708.
+# Modifica `mode` o los bloques debajo según tus necesidades.
+mode: standard
+
+image_sensor: IMX708
+sensor_resolution: [4608, 2592]
+still_resolution: [4608, 2592]
+sensor_image_area_mm: [6.45, 3.63]
+pixel_size_um: [1.4, 1.4]
+optical_size: "1/2.43\""
+ir_sensitivity: "Integral IR-cut Filter, visible light only"
+
+lens:
+  focus_type: Motorized
+  f_number: 2.2
+  field_of_view_deg:
+    diagonal: 120
+    horizontal: 100
+    vertical: 72
+
+video_modes:
+  standard:
+    size: [2304, 1296]
+    fps: 56
+    description: "2304x1296p56"
+  hdr:
+    size: [2304, 1296]
+    fps: 30
+    hdr: true
+    description: "2304x1296p30 HDR"
+  slow_mo:
+    size: [1536, 864]
+    fps: 120
+    description: "1536x864p120"
+
+interface:
+  type: MIPI CSI-2
+  data_lanes:
+    default: 2
+    max: 4
+
+board_size_mm: [25, 24]
+supported_platforms:
+  - Raspberry Pi 5
+

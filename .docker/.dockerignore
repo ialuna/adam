@@ -1,0 +1,40 @@
+# .dockerignore
+# Ignore node_modules
+node_modules
+
+# Ignore logs
+logs
+*.log
+
+# Ignore temporary files
+tmp
+*.tmp
+
+# Ignore build directories
+dist
+build
+
+# Ignore environment variables
+.env
+
+# Ignore Docker-related files
+.docker/Dockerfile
+.docker/docker-compose.yml
+
+# Ignore IDE/editor files
+.vscode
+.idea
+
+# Ignore OS generated files
+.DS_Store
+Thumbs.db
+
+# Ignore Python cache and virtual environments
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+venv
+env
+
+.venv

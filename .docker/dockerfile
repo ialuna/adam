@@ -1,0 +1,44 @@
+FROM dtcooper/raspberrypi-os:python3.11-bookworm AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    VIRTUAL_ENV=/app/.venv \
+    PATH="/app/.venv/bin:$PATH" \
+    PYTHONPATH="/usr/lib/python3/dist-packages:/usr/lib/python3.11/dist-packages:/usr/local/lib/python3.11/dist-packages"
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        python3-picamera2 \
+        python3-libcamera \
+        python3-gpiozero \
+        python3-rpi-lgpio \
+        python3-libgpiod \
+        python3-smbus \
+        libcamera-apps \
+        libcamera-dev \
+        libjpeg62-turbo-dev \
+        v4l-utils \
+        build-essential \
+        libcap-dev \
+        libpq5 \
+        libgl1 \
+        libglib2.0-0 \
+        curl && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+WORKDIR /app
+
+ENV CELERY_BROKER_URL=redis://redis:6379/0 \
+    CELERY_RESULT_BACKEND=redis://redis:6379/0
+
+COPY pyproject.toml uv.lock README.md ./
+COPY src ./src
+
+RUN uv venv --system-site-packages && \
+    uv sync --frozen --no-progress
+
+EXPOSE 8076
+
+CMD ["python3", "-m", "adam.adam"]

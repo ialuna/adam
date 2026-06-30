@@ -1,0 +1,16 @@
+#
+# Configuración por defecto para el controlador de motor.
+# Puedes copiar este archivo y ajustar pines o frecuencias según tu hardware.
+#
+
+pins:
+  forward: 12   # GPIO BCM conectado a IN1 / sentido adelante
+  backward: 13  # GPIO BCM conectado a IN2 / sentido atrás
+       # GPIO BCM usado para la señal PWM del driver
+
+pwm:
+  frequency: 1000  # Hz
+
+defaults:
+  speed: 0.8       # Duty cycle inicial cuando no se especifica
+  duration: 5.0    # Segundos que el motor permanece activo si no se indica otro valor

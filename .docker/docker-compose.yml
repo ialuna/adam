@@ -1,0 +1,161 @@
+services:
+  celery:
+      build:
+        context: ..
+        dockerfile: .docker/dockerfile
+      command: celerycapture
+      restart: always
+      network_mode: host
+      env_file:
+        - ../.env
+      environment:
+        CELERY_BROKER_URL: redis://localhost:6379/0
+        CELERY_RESULT_BACKEND: redis://localhost:6379/0
+        CELERY_LOGLEVEL: info
+        CAPTURE_HOST: http://localhost:8076
+        CAPTURE_OUTPUT_DIR: /src/adam/tmp
+        IMAGE_STORAGE_DIR: /src/adam/tmp
+        POSTGRES_HOST: localhost
+        ADAM_RUNTIME_CONFIG_PATH: /app/src/adam/config/runtime.json
+        CAPTURE_SCHEDULER_TICK_SEC: 10
+        ARU_XBEE_AGENT_ENABLED: "1"
+        TZ: America/Guayaquil
+      volumes:
+        - ../src/adam/tmp:/src/adam/tmp
+        - ../src/adam/config:/app/src/adam/config
+        - /etc/localtime:/etc/localtime:ro
+        - /etc/timezone:/etc/timezone:ro
+      devices:
+        - /dev/serial0:/dev/serial0
+        - /dev/gpiochip0:/dev/gpiochip0
+        - /dev/i2c-1:/dev/i2c-1
+      depends_on:
+        - redis
+        - adam
+        - postgres
+  adam:
+    build:
+      context: ..
+      dockerfile: .docker/dockerfile
+    command: python3 -m adam.adam
+    restart: always
+    ports:
+      - "8076:8076"
+    privileged: true
+    env_file:
+      - ../.env
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      CAPTURE_HOST: http://localhost:8076
+      CAPTURE_OUTPUT_DIR: /src/adam/tmp
+      IMAGE_STORAGE_DIR: /src/adam/tmp
+      ADAM_RUNTIME_CONFIG_PATH: /app/src/adam/config/runtime.json
+      TZ: America/Guayaquil
+    volumes:
+      - ../src/adam/tmp:/src/adam/tmp
+      - ../src/adam/config:/app/src/adam/config
+      - /run/udev:/run/udev:ro
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /dev/dma_heap:/dev/dma_heap
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+    devices:
+      - /dev/video0:/dev/video0
+      - /dev/video1:/dev/video1
+      - /dev/media0:/dev/media0
+      - /dev/media1:/dev/media1
+      - /dev/media2:/dev/media2
+      - /dev/vchiq:/dev/vchiq
+    depends_on:
+      - redis
+      - postgres
+
+  xbee-agent:
+    build:
+      context: ..
+      dockerfile: .docker/dockerfile
+    command: python3 -m adam.xbee.agent
+    restart: always
+    network_mode: host
+    env_file:
+      - ../.env
+    environment:
+      CELERY_BROKER_URL: redis://localhost:6379/0
+      CELERY_RESULT_BACKEND: redis://localhost:6379/0
+      CAPTURE_OUTPUT_DIR: /src/adam/tmp
+      IMAGE_STORAGE_DIR: /src/adam/tmp
+      ADAM_RUNTIME_CONFIG_PATH: /app/src/adam/config/runtime.json
+      ARU_XBEE_AGENT_ENABLED: "1"
+      POSTGRES_HOST: localhost
+      TZ: America/Guayaquil
+    volumes:
+      - ../src/adam/tmp:/src/adam/tmp
+      - ../src/adam/config:/app/src/adam/config
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+    devices:
+      - /dev/serial0:/dev/serial0
+    depends_on:
+      - redis
+      - postgres
+
+  sensor-guardian:
+    build:
+      context: ..
+      dockerfile: .docker/dockerfile
+    command: python3 -m adam.cli.sensor_monitor --guardian
+    restart: always
+    network_mode: host
+    privileged: true
+    env_file:
+      - ../.env
+    environment:
+      CELERY_BROKER_URL: redis://localhost:6379/0
+      CELERY_RESULT_BACKEND: redis://localhost:6379/0
+      CAPTURE_HOST: http://localhost:8076
+      ADAM_RUNTIME_CONFIG_PATH: /app/src/adam/config/runtime.json
+      POSTGRES_HOST: localhost
+      TZ: America/Guayaquil
+    volumes:
+      - ../src/adam/config:/app/src/adam/config
+      - /run/udev:/run/udev:ro
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+    devices:
+      - /dev/i2c-1:/dev/i2c-1
+      - /dev/gpiochip0:/dev/gpiochip0
+    depends_on:
+      - redis
+      - adam
+
+  redis:
+    image: redis:alpine
+    container_name: aq1_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+  postgres:
+    image: postgres:16-alpine
+    env_file:
+      - ../.env
+    environment:
+      TZ: America/Guayaquil
+    restart: always
+    command: ["postgres", "-c", "timezone=America/Guayaquil", "-c", "log_timezone=America/Guayaquil"]
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-adam} -d ${POSTGRES_DB:-adam}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  redis-data:
+  pg-data:
